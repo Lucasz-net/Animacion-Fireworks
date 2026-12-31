@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Feliz 2027</title>
-<meta name="claude:search" content="Animación ASCII de Año Nuevo con fuegos artificiales sobre montañas y un lago, con una pagoda japonesa. Se ve en el celular.">
+<meta name="claude:search" content="Animación ASCII de Año Nuevo con fuegos artificiales sobre montañas y un lago, con pinos, cerezos en flor y faroles flotantes. Se ve en el celular.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -71,33 +71,47 @@ function scene(col){
   pagoda(q,key,on);return g;
 }
 function pagoda(q,key,on){
-  const cx=W*.19,base=H*.79,u=Math.min(W/390,H/700)*1.15;
-  q.save();q.translate(cx,base);q.scale(u,u);q.globalAlpha=1;
-  const poly=(pts,f)=>{q.fillStyle=f;q.beginPath();pts.forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.fill()};
-  const txt=(s,y,f,size)=>{q.fillStyle=f;q.font=`bold ${size}px monospace`;q.fillText(s,0,y)};
-  poly([[-70,20],[-48,0],[48,0],[72,20]],'#05060c');
-  for(let i=0;i<4;i++)txt('[##]'.repeat(6-(i>1)),3+i*5,on?key:'#4a5273',6);
-  let y=0;
-  for(let i=0;i<5;i++){
-    const w=50-i*6,b=w*.6,h=15;
-    poly([[-b,y],[-b,y-h],[b,y-h],[b,y]],'#160b10');
-    q.shadowColor='#ffb347';q.shadowBlur=7;
-    for(let k=-2;k<=2;k++){const wx=k*b*.38;q.fillStyle=k%2?'#ffcf6b':'#ff9a3c';q.fillRect(wx-2,y-11,4,8)}
-    q.shadowBlur=0;
-    q.strokeStyle='#d9523b';q.lineWidth=1.3;
-    for(let k=-b;k<=b+1;k+=b*.4){q.beginPath();q.moveTo(k,y);q.lineTo(k,y-h);q.stroke()}
-    txt('+'.repeat(b*2/4|0),y,'#e0664a',6);
-    y-=h;
-    poly([[-w-9,y-4],[-w+4,y+1],[w-4,y+1],[w+9,y-4],[w*.55,y-8],[b*.6,y-12],[-b*.6,y-12],[-w*.55,y-8]],'#10101c');
-    q.strokeStyle=on?key:'#e8a15a';q.lineWidth=1.4;q.beginPath();
-    q.moveTo(-w-10,y-6);q.quadraticCurveTo(-w+3,y+2,-w*.6,y+1);q.lineTo(w*.6,y+1);q.quadraticCurveTo(w-3,y+2,w+10,y-6);q.stroke();
-    txt('/'.repeat(w/6|0)+'|'+'\\'.repeat(w/6|0),y-4,'#c98452',7);
-    txt('='.repeat(b/3|0),y-10,'#ffd08a',6);
-    q.fillStyle='#ffd27a';q.fillText('o',-w-8,y+1);q.fillText('o',w+8,y+1);
-    y-=12;
-  }
-  ['|','-o-','-o-','-O-','|','*'].forEach((s,i)=>txt(s,y-3-i*6,'#ffd27a',8));
-  q.restore();
+  const poly=(pts,f)=>{q.fillStyle=f;q.beginPath();pts.forEach((v,i)=>i?q.lineTo(...v):q.moveTo(...v));q.fill()};
+  const u=Math.min(W/390,H/700);q.shadowBlur=0;
+  // pino por niveles, con borde iluminado
+  const pine=(px,py,h,a)=>{
+    for(let j=0;j<5;j++){const y=py-h+j*h*.17,w=h*(.08+j*.05);
+      q.globalAlpha=1;poly([[px,y-h*.08],[px+w,y+h*.18],[px-w,y+h*.18]],'#02050a');
+      q.font=`bold ${Math.max(5,h*.11)}px monospace`;q.fillStyle=key;q.globalAlpha=a*(on?1:.5);
+      for(let k=-w*.8;k<=w*.8;k+=h*.075)q.fillText(k<0?'/':k>h*.03?'\\':'^',px+k,y+h*.04+Math.abs(k)*.9)}
+  };
+  // bosque en la ladera
+  for(let i=0;i<W/6;i++){const px=rnd(i+40)*W,d=rnd(i+80);pine(px,H*(.735+d*.075),(10+d*14)*u,.35+d*.3)}
+  // colinas en primer plano
+  q.globalAlpha=1;
+  poly([[0,H*.73],[W*.12,H*.745],[W*.24,H*.785],[W*.4,H*.82],[0,H*.82]],'#03060b');
+  poly([[W,H*.745],[W*.86,H*.76],[W*.72,H*.8],[W*.6,H*.82],[W,H*.82]],'#03060b');
+  [[.035,.775,88],[.115,.785,120],[.21,.805,70],[.3,.815,46],[.97,.79,100],[.875,.8,72],[.785,.81,50]].forEach(([a,b,h])=>pine(W*a,H*b,h*u,.85));
+  // cerezos en flor
+  [[.19,.758,1],[.8,.765,.8]].forEach(([a,b,k],n)=>{
+    const cx=W*a,cy=H*b,z=u*k;q.globalAlpha=1;q.strokeStyle='#241016';q.lineCap='round';
+    const branch=(x0,y0,ang,len,d)=>{const x1=x0+Math.cos(ang)*len,y1=y0+Math.sin(ang)*len;
+      q.globalAlpha=1;q.lineWidth=d*1.5*z;q.beginPath();q.moveTo(x0,y0);q.lineTo(x1,y1);q.stroke();
+      if(d>1){branch(x1,y1,ang-.6,len*.75,d-1);branch(x1,y1,ang+.55,len*.75,d-1)}
+      if(d<3){q.font=`bold ${7*z+1}px monospace`;
+        for(let i=0;i<34;i++){const g=rnd(i+x1)*6.283,r=Math.sqrt(rnd(i+y1))*16*z;
+          q.fillStyle=['#ffffff','#eef2ff','#dfe6f7','#fffaf0'][i%4];q.globalAlpha=on?.9:.65;
+          q.fillText('*o@.'[i*7%4],x1+Math.cos(g)*r,y1+Math.sin(g)*r*.7)}}};
+    branch(cx,cy+22*z,-1.57+(n?-.15:.15),30*z,4);
+  });
+  // faroles de piedra en la orilla
+  [.27,.33,.68,.74].forEach(a=>{const px=W*a,py=H*.81;q.globalAlpha=1;q.font='bold 8px monospace';
+    q.fillStyle='#8a90ad';q.fillText('/^\\',px,py-13);q.fillText('_|_',px,py+1);
+    q.shadowColor='#ffb347';q.shadowBlur=12;q.fillStyle='#ffd27a';q.fillText('[o]',px,py-6);q.shadowBlur=0});
+}
+// faroles flotantes, barcas y pétalos en movimiento
+function deco(t){
+  const T=t/12,u=Math.min(W/390,H/700);
+  for(let i=0;i<9;i++){const px=((rnd(i+3)+T*(i%2?1:-1))%1+1)%1*W,py=H*(.84+rnd(i+30)*.13)+Math.sin(T*75.4+i)*2;
+    put('▮','#ffad4a',px,py,11*u,.95);put('▔','#ff7a3a',px,py+7*u,10*u,.6);
+    for(let j=1;j<4;j++)put('~','#ffad4a',px+Math.sin(T*75.4+i+j)*3,py+8*u+j*5,9,.5-j*.12)}
+  for(let i=0;i<34;i++){const k=(rnd(i+60)+T*2)%1;
+    put(i%2?'*':'.','#ffffff',((rnd(i+61)+T)%1)*W+Math.sin(k*9+i)*14,H*(.56+k*.38),7,Math.sin(k*3.14)*.8)}
 }
 function ridge(){lit={'':scene('')};back=lit['']}
 function size(){
@@ -149,8 +163,9 @@ function draw(t){
     const u=rnd(i),v=rnd(i+500),col=light&&i%3?light:COL[(u*8|0)%2];
     put(i%4?'-':'=',col,u*W+Math.sin(t*2+v*20)*4,H*(.81+v*.19),8,(.12+lv*1.6)*(.5+.5*Math.sin(t*4+i))*(1-v*.5));
   }
-  if(t>9){x.globalAlpha=Math.min(1,t-9)*Math.min(1,(12-t)*2);x.textAlign='center';x.fillStyle='#fff3d8';x.shadowColor='#ffb45c';x.shadowBlur=18;
-    x.font=`bold ${W*.12}px monospace`;x.fillText('Feliz 2027',W/2,H*.34);x.shadowBlur=0}
+  deco(t);
+  if(t>2){x.globalCompositeOperation='source-over';x.globalAlpha=Math.min(1,t-2)*Math.min(1,(12-t)*2);x.textAlign='center';x.fillStyle='#fff3d8';x.shadowColor='#ffb45c';x.shadowBlur=18;
+    x.font=`bold ${W*.12}px monospace`;x.lineWidth=6;x.strokeStyle='rgba(20,6,0,.75)';x.strokeText('Feliz 2027',W/2,H*.34);x.fillText('Feliz 2027',W/2,H*.34);x.shadowBlur=0}
 }
 
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
